@@ -1,9 +1,9 @@
 [
   {
-    "stale_ttl": null,
-    "action": null,
     "name": "2 Minute TTL",
     "ttl": "120",
+    "stale_ttl": null,
+    "action": null,
     "cache_condition": "",
     "service_id": "tTSyFJgoN3lZqBOA0n3Rd7"
   }

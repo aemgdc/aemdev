@@ -100,7 +100,8 @@ maintains, select one or more people, and insert them.
 - It writes their slugs to the `speakers` row of the page's `metadata` block, and creates the
   row if it is missing.
 - The [`bios`](blocks/bios/) and [`speakers`](blocks/speakers/) blocks render the roster from
-  that metadata. An empty block on a meetup page needs no other authoring.
+  that metadata. An empty block on a meetup page needs no other authoring. An article
+  uses the same blocks with `author` set to a bio slug (`roman-mueller`) instead of `speakers`.
 
 ### Bio Manager
 
@@ -115,7 +116,7 @@ app** (roster, editor with live preview, headshot upload) and as a **library plu
   tiers first, then deletes the document and its headshot, so no public URL is left pointing
   at nothing.
 - **Three ways onto a page:**
-  - a `bios` grid, driven by the page's `speakers` metadata
+  - a `bios` grid, driven by the page's `speakers` metadata, or `author` when that is empty
   - a `speakers` row list, driven by the same metadata
   - a plain fragment link, which is what `Insert` writes
 - **Offline harness.** In [`fixtures/`](tools/bio-manager/fixtures/), an import map swaps the

@@ -52,13 +52,21 @@ function block(name, html = '') {
   return el;
 }
 
-function setSpeakersMeta(value) {
-  document.head.querySelectorAll('meta[name="speakers"]').forEach((m) => m.remove());
+function setMeta(name, value) {
+  document.head.querySelectorAll(`meta[name="${name}"]`).forEach((m) => m.remove());
   if (value === null) return;
   const meta = document.createElement('meta');
-  meta.setAttribute('name', 'speakers');
+  meta.setAttribute('name', name);
   meta.setAttribute('content', value);
   document.head.append(meta);
+}
+
+function setSpeakersMeta(value) {
+  setMeta('speakers', value);
+}
+
+function setAuthorMeta(value) {
+  setMeta('author', value);
 }
 
 const names = (el) => [...el.querySelectorAll('.bio-name')].map((n) => n.textContent);
@@ -70,6 +78,7 @@ describe('blocks/bios', () => {
     fetchStub?.restore();
     fetchStub = null;
     setSpeakersMeta(null);
+    setAuthorMeta(null);
     document.querySelectorAll('.bios, .speakers, .bio').forEach((el) => el.remove());
   });
 
@@ -139,6 +148,54 @@ describe('blocks/bios', () => {
     const el = block('bios');
     await bios(el);
     expect(el.isConnected).to.be.false;
+  });
+
+  it('renders an article author from an empty bios block', async () => {
+    fetchStub = stubBios({
+      '/en/fragments/bios/roman-mueller': bioDoc('Roman Mueller', 'Managing Director', 'diva-e Conclusion'),
+    });
+    setAuthorMeta('roman-mueller');
+    // The Grand Slam page: a blank bios row under "About the Author".
+    const el = block('bios', '<div><div></div></div>');
+    await bios(el);
+
+    expect(names(el)).to.deep.equal(['Roman Mueller']);
+    expect(el.querySelector('.bio-brick .bio-role').textContent)
+      .to.equal('Managing Director · diva-e Conclusion');
+    expect(el.classList.contains('bios-decorated')).to.be.true;
+  });
+
+  it('keeps meetup speakers ahead of a slug-shaped author', async () => {
+    fetchStub = stubBios({
+      ...DC,
+      '/en/fragments/bios/roman-mueller': bioDoc('Roman Mueller', 'Managing Director'),
+    });
+    setSpeakersMeta(DC_META);
+    setAuthorMeta('roman-mueller');
+    const el = block('bios');
+    await bios(el);
+    expect(names(el)).to.deep.equal(['Tad Reeves', 'Greg Dimeris', 'Shashi Mulugu']);
+  });
+
+  it('ignores a display-name author, which is what a meetup byline is', async () => {
+    fetchStub = stubBios(DC);
+    setAuthorMeta('AEM Global Developer Collective');
+    const el = block('bios', '<div><div></div></div>');
+    await bios(el);
+    expect(el.isConnected).to.be.false;
+    expect(fetchStub.called).to.be.false;
+  });
+
+  it('uses author when speakers metadata is present but not slug-shaped', async () => {
+    fetchStub = stubBios({
+      '/en/fragments/bios/roman-mueller': bioDoc('Roman Mueller', 'Managing Director'),
+      '/en/fragments/bios/tad-reeves': bioDoc('Tad Reeves', 'Principal Architect'),
+    });
+    setSpeakersMeta('TBD');
+    setAuthorMeta('roman-mueller, tad-reeves');
+    const el = block('bios');
+    await bios(el);
+    expect(names(el)).to.deep.equal(['Roman Mueller', 'Tad Reeves']);
   });
 
   /*
@@ -229,6 +286,7 @@ describe('blocks/speakers bricks variant', () => {
     fetchStub?.restore();
     fetchStub = null;
     setSpeakersMeta(null);
+    setAuthorMeta(null);
     document.querySelectorAll('.speakers').forEach((el) => el.remove());
   });
 
@@ -279,6 +337,7 @@ describe('blocks/bio roster fallback', () => {
     fetchStub?.restore();
     fetchStub = null;
     setSpeakersMeta(null);
+    setAuthorMeta(null);
     document.querySelectorAll('.bio').forEach((el) => el.remove());
   });
 
@@ -330,6 +389,17 @@ describe('blocks/bio roster fallback', () => {
     expect(el.classList.contains('bio-decorated')).to.be.true;
     expect(el.querySelector('.bio-bricks')).to.be.null;
     expect(names(el)).to.deep.equal(['Eric Van Geem']);
+  });
+
+  it('renders an article author from an empty bio block', async () => {
+    fetchStub = stubBios({
+      '/en/fragments/bios/roman-mueller': bioDoc('Roman Mueller', 'Managing Director'),
+    });
+    setAuthorMeta('roman-mueller');
+    const el = block('bio', '<div><div></div></div>');
+    await bio(el);
+    expect(names(el)).to.deep.equal(['Roman Mueller']);
+    expect(el.classList.contains('bio-roster')).to.be.true;
   });
 
   it('removes an empty bio block on a page with no roster', async () => {

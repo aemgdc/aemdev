@@ -2,19 +2,20 @@
  * Roster resolution — the slug → bio-document half of a bio roster.
  *
  * Three blocks need the same four things: read slugs out of an authored block or
- * the page's `speakers` metadata, turn a slug into a document path, fetch that
- * document's `.bio` block with its images pointing somewhere that still resolves,
- * and render something visible for a slug that has no document. They live here
- * because a slug grammar or a media-URL rule that differs between `speakers`,
- * `bios` and `bio` means two blocks disagree about what a page's roster IS while
- * both look like they work.
+ * the page's `speakers` / `author` metadata, turn a slug into a document path,
+ * fetch that document's `.bio` block with its images pointing somewhere that
+ * still resolves, and render something visible for a slug that has no document.
+ * They live here because a slug grammar or a media-URL rule that differs between
+ * `speakers`, `bios` and `bio` means two blocks disagree about what a page's
+ * roster IS while both look like they work.
  *
  * Deliberately does NOT import blocks/bio/bio.js. This module hands back the raw
  * `.bio` source element and the caller parses it, which keeps the dependency
  * one-way — bio.js imports this, never the reverse.
  *
- * The `speakers` metadata contract is in docs/adaptto-2026/content-model.md; the
- * document format it resolves to is in tools/bio-manager/bio-doc.js.
+ * The `speakers` metadata contract is in docs/adaptto-2026/content-model.md; an
+ * article uses the same grammar in `author` (`roman-mueller`). The document
+ * format both resolve to is in tools/bio-manager/bio-doc.js.
  */
 
 import { getMetadata } from '../../scripts/ak.js';
@@ -27,7 +28,11 @@ export const BIOS_PATH = '/en/fragments/bios';
  * Cells that are a LABEL rather than a slug, so a single-column block can carry
  * a header row without "Speakers" being fetched as a person.
  */
-const LABEL_CELLS = ['speakers', 'speaker', 'presenters', 'presenter', 'bios', 'bio', 'slugs'];
+const LABEL_CELLS = [
+  'speakers', 'speaker', 'presenters', 'presenter',
+  'authors', 'author',
+  'bios', 'bio', 'slugs',
+];
 
 const SLUG_RE = /^[a-z0-9][a-z0-9-]*$/;
 
@@ -60,17 +65,29 @@ export function slugsFromBlock(block) {
   });
 }
 
+/** A slug (`roman-mueller`) or an absolute bio path. Display names are not tokens. */
+export function isRosterToken(token) {
+  return token.startsWith('/') || SLUG_RE.test(token);
+}
+
 /**
- * The roster this block should render: slugs authored in the block if there are
- * any, else the page's `speakers` metadata. Anything not slug- or path-shaped is
- * dropped, so `speakers: TBD` renders nothing rather than fetching `/TBD`.
+ * The roster this block should render.
+ *
+ * Precedence: slugs written in the block, then `speakers` metadata, then `author`
+ * metadata. Meetups name people in `speakers`. An article names its writer in
+ * `author` with the same slug the Bio Manager uses. A display name (`Tad Reeves`,
+ * an organisation) is dropped, so a meetup byline does not become a person, and
+ * tokens written in the block still win even when none of them are slug-shaped.
+ *
  * @param {HTMLElement} block the authored block
  * @returns {string[]} tokens, in authored order
  */
 export function rosterSlugs(block) {
   const authored = slugsFromBlock(block);
-  const tokens = authored.length ? authored : splitTokens(getMetadata('speakers'));
-  return tokens.filter((t) => t.startsWith('/') || SLUG_RE.test(t));
+  if (authored.length) return authored.filter(isRosterToken);
+  const speakers = splitTokens(getMetadata('speakers')).filter(isRosterToken);
+  if (speakers.length) return speakers;
+  return splitTokens(getMetadata('author')).filter(isRosterToken);
 }
 
 /** A bare slug resolves under BIOS_PATH; a path is used verbatim. */

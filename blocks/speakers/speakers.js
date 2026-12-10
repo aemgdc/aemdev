@@ -14,10 +14,10 @@
  *        | tad-reeves               |
  *        | laurel-timko             |
  *
- *   2. Nothing in the block — it reads `<meta name="speakers">` from the page,
- *      which is the contract every `/en/meetups/*` page already follows
- *      (docs/adaptto-2026/content-model.md). So an empty block on a meetup
- *      page needs no authoring at all.
+ *   2. Nothing in the block — it reads `<meta name="speakers">`, and if that
+ *      names nobody, `<meta name="author">`. Meetups already follow the first
+ *      (docs/adaptto-2026/content-model.md). An article follows the second:
+ *      `author: roman-mueller` and an empty block is the whole authoring.
  *
  * Two layouts. The default is full-width rows on a carbon panel. The `bricks`
  * variant — `| Speakers (bricks) |` — is the card grid from `blocks/bio`,

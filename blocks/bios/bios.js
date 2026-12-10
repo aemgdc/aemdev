@@ -3,10 +3,10 @@
  *
  * The unambiguous name for the brick roster. Authoring is nothing:
  *
- *   | Bios |          →  the page's `speakers` metadata, one brick each
+ *   | Bios |          →  the page's `speakers` metadata, one brick each,
+ *                    or its `author` metadata when `speakers` names nobody
  *
- * or an explicit list, when the page has no `speakers` metadata or wants a
- * different set from it:
+ * or an explicit list, when the page has neither or wants a different set:
  *
  *   | Bios                     |
  *   | ------------------------ |

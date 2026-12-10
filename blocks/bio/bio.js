@@ -26,7 +26,8 @@
  * request for this page's bios. It renders the roster as bricks — one per
  * speaker, laid across the content column, stacking on narrow viewports:
  *
- *   | Bio |          →  the page's `speakers` metadata, as bricks
+ *   | Bio |          →  the page's `speakers` metadata, as bricks,
+ *                    or `author` when `speakers` names nobody
  *
  *   | Bio                      |
  *   | ------------------------ |

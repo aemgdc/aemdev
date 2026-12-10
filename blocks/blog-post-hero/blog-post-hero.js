@@ -1,12 +1,7 @@
 import { getMetadata } from '../../scripts/ak.js';
 import { formatDate as fmtDate } from '../../scripts/utils/date.js';
-
-function avatarFor(name) {
-  if (!name) return 'TR';
-  const parts = name.trim().split(/\s+/).filter(Boolean);
-  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
-  return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
-}
+import { parseBio } from '../bio/bio.js';
+import { fetchBioBlock, isRosterToken, toPath } from '../bio/roster.js';
 
 function readTime(words) {
   const m = Math.max(1, Math.round(words / 220));
@@ -34,7 +29,6 @@ export default function decorate(block) {
   const section = block.closest('.section');
   const title = getMetadata('og:title') || document.querySelector('h1')?.textContent || '';
   const dek = block.textContent.trim() || getMetadata('description') || '';
-  const tagsRaw = getMetadata('article:tag') || getMetadata('tags') || '';
   const author = getMetadata('author') || 'Tad Reeves';
   const date = getMetadata('date') || getMetadata('article:date') || '';
   const category = getMetadata('category') || 'Insights';
@@ -59,8 +53,6 @@ export default function decorate(block) {
   section.prepend(overlay);
   section.classList.add('has-bph-bg');
   if (heroImg) section.classList.add('has-bph-image');
-
-  const tags = tagsRaw.split(',').map((t) => t.trim()).filter(Boolean);
 
   block.innerHTML = '';
   const inner = document.createElement('div');
@@ -95,6 +87,22 @@ export default function decorate(block) {
   metaEl.className = 'bph-byline-meta';
   metaEl.textContent = metaParts.join(' · ');
   byline.append(metaEl);
+  // `author: roman-mueller` is a bio slug, the same token the roster renders at
+  // the bottom of the page. Swap in the person's name once that document
+  // answers. A display name (`Tad Reeves`, an organisation) is not a token and
+  // stays as written. The swap does not block the hero: the title is already
+  // in the document.
+  const authorTokens = author.split(',').map((t) => t.trim()).filter(Boolean);
+  if (authorTokens.length && authorTokens.every(isRosterToken)) {
+    Promise.all(authorTokens.map(async (token) => {
+      const source = await fetchBioBlock(toPath(token));
+      return (source && parseBio(source)?.name) || token;
+    })).then((names) => {
+      if (!metaEl.isConnected) return;
+      metaParts[0] = names.join(', ');
+      metaEl.textContent = metaParts.join(' · ');
+    }).catch(() => {});
+  }
   inner.append(byline);
 
   block.append(inner);

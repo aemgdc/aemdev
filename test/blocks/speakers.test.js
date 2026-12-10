@@ -30,13 +30,21 @@ function block(html = '') {
   return el;
 }
 
-function setSpeakersMeta(value) {
-  document.head.querySelectorAll('meta[name="speakers"]').forEach((m) => m.remove());
+function setMeta(name, value) {
+  document.head.querySelectorAll(`meta[name="${name}"]`).forEach((m) => m.remove());
   if (value === null) return;
   const meta = document.createElement('meta');
-  meta.setAttribute('name', 'speakers');
+  meta.setAttribute('name', name);
   meta.setAttribute('content', value);
   document.head.append(meta);
+}
+
+function setSpeakersMeta(value) {
+  setMeta('speakers', value);
+}
+
+function setAuthorMeta(value) {
+  setMeta('author', value);
 }
 
 describe('blocks/speakers', () => {
@@ -46,6 +54,7 @@ describe('blocks/speakers', () => {
     fetchStub?.restore();
     fetchStub = null;
     setSpeakersMeta(null);
+    setAuthorMeta(null);
     document.querySelectorAll('.speakers').forEach((el) => el.remove());
   });
 
@@ -157,6 +166,50 @@ describe('blocks/speakers', () => {
     expect(el.isConnected).to.be.false;
   });
 
+  it('renders an article author slug when the block and speakers metadata are empty', async () => {
+    fetchStub = stubBios({
+      '/en/fragments/bios/roman-mueller': bioDoc('Roman Mueller', 'Managing Director'),
+    });
+    setAuthorMeta('roman-mueller');
+    const el = block('<div><div></div></div>');
+    await decorate(el);
+
+    const names = [...el.querySelectorAll('.bio-name')].map((n) => n.textContent);
+    expect(names).to.deep.equal(['Roman Mueller']);
+  });
+
+  it('keeps speakers ahead of author when both name someone', async () => {
+    fetchStub = stubBios({
+      '/en/fragments/bios/tad-reeves': bioDoc('Tad Reeves', 'Principal Architect'),
+      '/en/fragments/bios/roman-mueller': bioDoc('Roman Mueller', 'Managing Director'),
+    });
+    setSpeakersMeta('tad-reeves');
+    setAuthorMeta('roman-mueller');
+    const el = block();
+    await decorate(el);
+    const names = [...el.querySelectorAll('.bio-name')].map((n) => n.textContent);
+    expect(names).to.deep.equal(['Tad Reeves']);
+  });
+
+  it('does not fetch a display-name author', async () => {
+    fetchStub = stubBios({});
+    setAuthorMeta('AEM Global Developer Collective');
+    const el = block();
+    await decorate(el);
+    expect(el.isConnected).to.be.false;
+    expect(fetchStub.called).to.be.false;
+  });
+
+  it('skips an Author header row the same way it skips Speakers', async () => {
+    fetchStub = stubBios({
+      '/en/fragments/bios/roman-mueller': bioDoc('Roman Mueller', 'Managing Director'),
+    });
+    const el = block('<div><div>Author</div></div><div><div>roman-mueller</div></div>');
+    await decorate(el);
+    const names = [...el.querySelectorAll('.bio-name')].map((n) => n.textContent);
+    expect(names).to.deep.equal(['Roman Mueller']);
+  });
+
   it('uses an absolute token verbatim, for other locales', async () => {
     fetchStub = stubBios({ '/de/fragments/bios/andreas-haller': bioDoc('Andreas Haller', 'X') });
     setSpeakersMeta('/de/fragments/bios/andreas-haller');
@@ -184,7 +237,7 @@ describe('blocks/speakers media URLs', () => {
   afterEach(() => {
     fetchStub?.restore();
     fetchStub = null;
-    document.head.querySelectorAll('meta[name="speakers"]').forEach((m) => m.remove());
+    document.head.querySelectorAll('meta[name="speakers"], meta[name="author"]').forEach((m) => m.remove());
     document.querySelectorAll('.speakers').forEach((el) => el.remove());
   });
 

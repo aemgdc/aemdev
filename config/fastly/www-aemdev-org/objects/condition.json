@@ -1,10 +1,10 @@
 [
   {
-    "comment": "",
     "service_id": "tTSyFJgoN3lZqBOA0n3Rd7",
     "type": "REQUEST",
-    "statement": "req.url.path ~ \"^/(services|content/dam)/\"",
     "priority": "10",
+    "comment": "",
+    "statement": "req.url.path ~ \"^/(services|content/dam)/\"",
     "name": "services path"
   }
 ]

@@ -1,3 +1,4 @@
+// Loaded by scripts/utils/consent.js only after the visitor accepts analytics cookies.
 const CLARITY_PROJECT_ID = 'wy8wbyalc4';
 
 if (!window.clarity) {

@@ -1,3 +1,4 @@
+// Loaded by scripts/utils/consent.js only after the visitor accepts analytics cookies.
 const GA_IDS = ['G-8HTDEY6V7P', 'G-Q8BQNWZ0YL'];
 
 const script = document.createElement('script');

@@ -1,0 +1,175 @@
+/* CookieConsent draws its own classes (cm__title, pm__btn). Theme tokens do the color. */
+/* stylelint-disable selector-class-pattern */
+
+#cc-main {
+  --cc-font-family: var(--body-font-family);
+  --cc-modal-border-radius: 0;
+  --cc-btn-border-radius: 0;
+  --cc-modal-transition-duration: 0.2s;
+  --cc-bg: var(--carbon);
+  --cc-primary-color: var(--white);
+  --cc-secondary-color: var(--border);
+  --cc-btn-primary-bg: var(--aem-red);
+  --cc-btn-primary-color: var(--white);
+  --cc-btn-primary-border-color: var(--aem-red);
+  --cc-btn-primary-hover-bg: var(--aem-red-dk);
+  --cc-btn-primary-hover-color: var(--white);
+  --cc-btn-primary-hover-border-color: var(--aem-red-dk);
+  --cc-btn-secondary-bg: transparent;
+  --cc-btn-secondary-color: var(--white);
+  --cc-btn-secondary-border-color: var(--white);
+  --cc-btn-secondary-hover-bg: var(--white);
+  --cc-btn-secondary-hover-color: var(--carbon);
+  --cc-btn-secondary-hover-border-color: var(--white);
+  --cc-separator-border-color: var(--carbon-3);
+  --cc-toggle-on-bg: var(--aem-red);
+  --cc-toggle-off-bg: var(--slate);
+  --cc-toggle-on-knob-bg: var(--white);
+  --cc-toggle-off-knob-bg: var(--white);
+  --cc-toggle-readonly-bg: var(--carbon-3);
+  --cc-toggle-readonly-knob-bg: var(--slate);
+  --cc-cookie-category-block-bg: var(--carbon-2);
+  --cc-cookie-category-block-border: var(--carbon-3);
+  --cc-cookie-category-block-hover-bg: var(--carbon-3);
+  --cc-cookie-category-block-hover-border: var(--carbon-3);
+  --cc-cookie-category-expanded-block-bg: transparent;
+  --cc-cookie-category-expanded-block-hover-bg: var(--carbon-2);
+  --cc-overlay-bg: rgb(14 14 14 / 72%);
+  --cc-footer-bg: var(--carbon-2);
+  --cc-footer-color: var(--border);
+  --cc-footer-border-color: var(--carbon-3);
+  --cc-link-color: var(--aem-red);
+  --cc-z-index: 1100;
+}
+
+#cc-main .cm--bar,
+#cc-main .pm {
+  border-block-start: 3px solid var(--aem-red);
+}
+
+html.show--preferences #cc-main .cm {
+  display: none;
+}
+
+#cc-main .pm__footer {
+  gap: 8px;
+  justify-content: flex-end;
+}
+
+#cc-main .cm__title,
+#cc-main .pm__title,
+#cc-main .pm__section-title {
+  font-family: var(--display-font-family);
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  line-height: 1.05;
+  text-transform: uppercase;
+}
+
+#cc-main .cm__desc,
+#cc-main .pm__section-desc {
+  font-family: var(--body-font-family);
+  line-height: 1.5;
+}
+
+#cc-main .cm__texts {
+  max-width: 46rem;
+}
+
+#cc-main .cm__btns,
+#cc-main .cm__btn-group,
+#cc-main .pm__btn-group {
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+@media (width >= 768px) {
+  #cc-main .cm--bar .cm__body {
+    align-items: center;
+    flex-direction: row;
+    gap: 32px;
+  }
+
+  #cc-main .cm--bar .cm__texts {
+    flex: 1;
+  }
+
+  #cc-main .cm--bar .cm__btns {
+    flex: none;
+    justify-content: flex-end;
+  }
+
+  #cc-main .cm--bar .cm__btn {
+    width: 11rem;
+  }
+}
+
+#cc-main .cm__btn,
+#cc-main .pm__btn {
+  font-family: var(--mono-font-family), var(--body-font-family);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  line-height: 1;
+  min-height: 44px;
+  padding-block: 12px;
+  padding-inline: 16px;
+  text-transform: uppercase;
+}
+
+/* Equal width, different job: Accept is the red signal, Reject stays an outline. */
+#cc-main .cm__btn[data-role="necessary"],
+#cc-main .pm__btn[data-role="necessary"] {
+  background: transparent;
+  border-color: var(--white);
+  color: var(--white);
+}
+
+#cc-main .cm__btn[data-role="necessary"]:hover,
+#cc-main .pm__btn[data-role="necessary"]:hover,
+#cc-main .cm__btn[data-role="necessary"]:focus-visible,
+#cc-main .pm__btn[data-role="necessary"]:focus-visible {
+  background: var(--white);
+  border-color: var(--white);
+  color: var(--carbon);
+}
+
+.cookie-settings {
+  position: fixed;
+  z-index: 1090;
+  inset-block-end: max(12px, env(safe-area-inset-bottom));
+  inset-inline-start: max(12px, env(safe-area-inset-left));
+  margin: 0;
+  border: 2px solid var(--carbon-3);
+  background: var(--carbon);
+  color: var(--white);
+  cursor: pointer;
+  font-family: var(--mono-font-family), var(--body-font-family);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  line-height: 1;
+  padding-block: 10px;
+  padding-inline: 14px;
+  text-transform: uppercase;
+}
+
+.cookie-settings[hidden] {
+  display: none;
+}
+
+.cookie-settings:hover,
+.cookie-settings:focus-visible {
+  border-color: var(--aem-red);
+}
+
+.cookie-settings:focus-visible {
+  outline: 2px solid var(--aem-red);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #cc-main {
+    --cc-modal-transition-duration: 0s;
+  }
+}

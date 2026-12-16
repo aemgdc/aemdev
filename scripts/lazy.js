@@ -14,8 +14,8 @@ async function loadSidekick() {
   import('./utils/favicon.js');
   import('./utils/image-lightbox.js');
   import('./utils/footer.js').then(({ default: footer }) => footer());
-  import('./utils/analytics.js');
-  import('./utils/clarity.js');
+  // Analytics and Clarity load inside consent.js, only after the visitor accepts.
+  import('./utils/consent.js').then(({ default: initConsent }) => initConsent());
 
   // Author facing tools
   if (ENV !== 'prod') {

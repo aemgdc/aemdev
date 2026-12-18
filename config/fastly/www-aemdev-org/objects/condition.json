@@ -2,9 +2,9 @@
   {
     "statement": "req.url.path ~ \"^/(services|content/dam)/\"",
     "name": "services path",
-    "type": "REQUEST",
-    "service_id": "tTSyFJgoN3lZqBOA0n3Rd7",
     "comment": "",
-    "priority": "10"
+    "priority": "10",
+    "type": "REQUEST",
+    "service_id": "tTSyFJgoN3lZqBOA0n3Rd7"
   }
 ]

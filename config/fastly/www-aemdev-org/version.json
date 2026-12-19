@@ -1,7 +1,8 @@
 {
-  "comment": "",
   "service_id": "tTSyFJgoN3lZqBOA0n3Rd7",
-  "number": 9,
+  "deployed": false,
+  "active": true,
+  "testing": false,
   "environments": [
     {
       "name": "production",
@@ -9,9 +10,8 @@
       "active_version": 9
     }
   ],
-  "testing": false,
-  "locked": true,
+  "number": 9,
   "staging": false,
-  "deployed": false,
-  "active": true
+  "locked": true,
+  "comment": ""
 }

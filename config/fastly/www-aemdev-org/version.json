@@ -1,17 +1,17 @@
 {
+  "staging": false,
+  "service_id": "tTSyFJgoN3lZqBOA0n3Rd7",
+  "locked": true,
   "deployed": false,
+  "active": true,
+  "number": 9,
+  "testing": false,
+  "comment": "",
   "environments": [
     {
       "name": "production",
       "service_id": "tTSyFJgoN3lZqBOA0n3Rd7",
       "active_version": 9
     }
-  ],
-  "staging": false,
-  "comment": "",
-  "testing": false,
-  "active": true,
-  "service_id": "tTSyFJgoN3lZqBOA0n3Rd7",
-  "number": 9,
-  "locked": true
+  ]
 }

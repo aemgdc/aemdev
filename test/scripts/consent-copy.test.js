@@ -18,6 +18,8 @@ const KEYS = [
   'necessary',
   'analyticsTitle',
   'analytics',
+  'replayTitle',
+  'replay',
 ];
 
 describe('consent copy', () => {

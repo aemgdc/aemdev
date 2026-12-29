@@ -1,6 +1,6 @@
 // Loaded by scripts/utils/consent.js after consent, or by default in an opt-out region.
 // Production hosts only, so preview traffic does not land in the reports.
-const GA_IDS = ['G-8HTDEY6V7P', 'G-Q8BQNWZ0YL'];
+const GA_IDS = ['G-Q8BQNWZ0YL'];
 const PRODUCTION_HOSTS = new Set(['aemdev.org', 'www.aemdev.org']);
 
 if (PRODUCTION_HOSTS.has(window.location.hostname)) {
